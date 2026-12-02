@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Nóminas y Flujo Financiero | 3º ESO Cultura Financiera</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --empresa-color: #dc2626;
+      --empresa-light: #fef2f2;
+      --ss-color: #d97706;
+      --ss-light: #fffbeb;
+      --irpf-color: #7c3aed;
+      --irpf-light: #f5f3ff;
+      --trabajador-color: #059669;
+      --trabajador-light: #ecfdf5;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    /* HEADER & BRANDING */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 22px 28px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 10px 20px -5px rgba(37,99,235,0.25);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 13.5px;
+      opacity: 0.9;
+    }
+
+    .badge-smi {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* BARRA DE NAVEGACIÓN MULTIPÁGINA (TABS CLIENT-SIDE) */
+    .nav-tabs-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      overflow-x: auto;
+    }
+
+    .nav-tab-btn {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px 8px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+    }
+
+    .nav-tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 6px -2px rgba(37,99,235,0.3);
+    }
+
+    /* PÁGINAS / VISTAS */
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* LAYOUT SIMULADOR (DOS COLUMNAS) */
+    .grid-simulador {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-simulador {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* PANEL DE CONTROLES */
+    .controls-panel {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .controls-panel h2 {
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .control-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .btn-toggle {
+      flex: 1;
+      border: none;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-toggle.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      outline: none;
+      accent-color: var(--primary);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .btn-quick-salary {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #334155;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .btn-quick-salary:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+
+    .reset-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* RIGHT CONTENT */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ======================================================== */
+    /* JERARQUÍA DE COSTES: COSTE TOTAL -> BRUTO + APORT. EMPRESA */
+    /* ======================================================== */
+
+    /* FILA 1: COSTE TOTAL EMPRESA */
+    .coste-total-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      color: var(--text-main);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      border: 2px solid #e2e8f0;
+      border-left: 6px solid var(--empresa-color);
+      margin-bottom: 12px;
+    }
+
+    .coste-total-banner .title-area h3 {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+
+    .coste-total-banner .title-area p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .coste-total-banner .amount-area {
+      text-align: right;
+    }
+
+    .coste-total-banner .big-amount {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--empresa-color);
+      line-height: 1.1;
+    }
+
+    .coste-total-banner .sub-amount {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* FILA 2: GRUPOS SALARIO BRUTO (TRABAJADOR) Y APORTACIÓN EMPRESA */
+    .kpi-groups-row {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-groups-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-group-container {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 2px solid;
+      padding: 14px 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .kpi-group-container.bruto {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .kpi-group-container.empresa {
+      border-color: #fca5a5;
+      background: #fff8f8;
+    }
+
+    .kpi-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .kpi-group-header h4 {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-group-container.bruto .kpi-group-header h4 { color: #1d4ed8; }
+    .kpi-group-container.empresa .kpi-group-header h4 { color: #b91c1c; }
+
+    .kpi-group-subtotal {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .kpi-group-container.bruto .kpi-group-subtotal {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .kpi-group-container.empresa .kpi-group-subtotal {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* SUBGRIDS INTERNOS */
+    .kpi-subgrid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-subgrid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-subgrid-3, .kpi-subgrid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-mini-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-mini-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+    }
+
+    .kpi-mini-card.neto::before { background: var(--trabajador-color); }
+    .kpi-mini-card.irpf-trab::before { background: var(--irpf-color); }
+    .kpi-mini-card.ss-trab::before { background: var(--ss-color); }
+    .kpi-mini-card.hac-emp::before { background: #94a3b8; }
+    .kpi-mini-card.ss-emp::before { background: #ea580c; }
+
+    .mini-card-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-card-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .kpi-mini-card.neto .mini-card-val { color: var(--trabajador-color); }
+    .kpi-mini-card.irpf-trab .mini-card-val { color: var(--irpf-color); }
+    .kpi-mini-card.ss-trab .mini-card-val { color: var(--ss-color); }
+    .kpi-mini-card.hac-emp .mini-card-val { color: #64748b; }
+    .kpi-mini-card.ss-emp .mini-card-val { color: #c2410c; }
+
+    .mini-card-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    /* BARRA DE FLUJO VISUAL */
+    .flow-bar-container {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .flow-bar-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-flow {
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .slice-neto {
+      background: #10b981;
+      height: 100%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .slice-ss-empresa {
+      background: #f59e0b;
+      height: 100%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .slice-ss-trabajador {
+      background: #d97706;
+      height: 100%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .slice-irpf {
+      background: #8b5cf6;
+      height: 100%;
+      transition: width 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .flow-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* TOOLTIPS DIDÁCTICOS (PASO DEL RATÓN) */
+    .tooltip-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: help;
+      border-bottom: 1.5px dashed #3b82f6;
+      font-weight: 600;
+      color: #1e3a8a;
+      padding-bottom: 1px;
+    }
+
+    .tooltip-tag .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 5px;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .tooltip-tag:hover .info-icon {
+      background: #2563eb;
+      color: white;
+      transform: scale(1.15);
+    }
+
+    .tooltip-content {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 320px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35), 0 8px 10px -6px rgba(0,0,0,0.3);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 400;
+      z-index: 9999;
+      pointer-events: none;
+      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+      transform: translateY(6px);
+      border: 1px solid #334155;
+    }
+
+    .tooltip-content::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 30px;
+      border-width: 7px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+    }
+
+    .tooltip-tag:hover .tooltip-content,
+    .tooltip-tag:focus .tooltip-content {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .t-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+    }
+
+    .t-analogy {
+      background: rgba(56, 189, 248, 0.15);
+      border-left: 3px solid #38bdf8;
+      padding: 5px 8px;
+      border-radius: 0 4px 4px 0;
+      font-style: italic;
+      margin-bottom: 6px;
+      color: #bae6fd;
+      font-size: 11px;
+    }
+
+    .t-reparto {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #1e293b;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .t-reparto-emp { color: #f87171; }
+    .t-reparto-trab { color: #34d399; }
+
+    /* DOCUMENTO DE NÓMINA OFICIAL */
+    .payroll-doc {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06);
+    }
+
+    .doc-head {
+      background: #f1f5f9;
+      padding: 14px 20px;
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .doc-head h3 {
+      font-size: 15px;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .doc-body {
+      padding: 20px;
+    }
+
+    .doc-parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .party-block {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .party-block strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .doc-period {
+      background: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .doc-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      background: #e2e8f0;
+      border-left: 4px solid var(--primary);
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    table.doc-table th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 2px solid #cbd5e1;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    table.doc-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .row-highlight {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .net-box {
+      margin-top: 14px;
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      border-radius: 8px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .net-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    .net-amount {
+      font-size: 26px;
+      font-weight: 900;
+      color: #047857;
+    }
+
+    .company-costs-box {
+      margin-top: 18px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    /* ESTILOS DE TABLAS LEGALES (PESTAÑAS IRPF Y SS) */
+    .legal-view-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+    }
+
+    .legal-view-card h2 {
+      font-size: 18px;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legal-view-card p.subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    table.table-legal {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 16px 0;
+    }
+
+    table.table-legal th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid #cbd5e1;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    table.table-legal td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    table.table-legal tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge-tramo {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* GRÁFICO INTERACTIVO IRPF */
+    .chart-container-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin: 22px 0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+    }
+
+    .chart-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-range-buttons {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .btn-chart-range {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-chart-range:hover {
+      color: var(--text-main);
+    }
+
+    .btn-chart-range.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .chart-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #334155;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .chart-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #irpfCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip-floating {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+      z-index: 20;
+      white-space: nowrap;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+    }
+
+    .chart-tooltip-floating::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(15, 23, 42, 0.95) transparent transparent transparent;
+    }
+
+    .chart-click-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 8px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-explanation-box {
+      margin-top: 14px;
+      padding: 14px 18px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      line-height: 1.55;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* CALCULADORA DESGLOSE IRPF PASO A PASO */
+    .irpf-step-box {
+      background: #fdf4ff;
+      border: 1px solid #f0abfc;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .step-item {
+      background: white;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border-left: 4px solid var(--irpf-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* TARJETAS DE CASOS PRÁCTICOS PARA 3º ESO */
+    .challenge-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .challenge-card h3 {
+      font-size: 16px;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .challenge-question {
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .challenge-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .opt-label:hover {
+      background: #f1f5f9;
+    }
+
+    .challenge-feedback {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .feedback-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback-ko {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-action {
+      background: white;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .controls-panel, header, .flow-bar-container, .nav-tabs-container, .print-actions, .kpi-grid { display: none !important; }
+      .grid-simulador { display: block; }
+      .payroll-doc { border: 1px solid #000; box-shadow: none; }
+      .tooltip-content { display: none !important; }
+      .tooltip-tag { border-bottom: none !important; }
+      .info-icon { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- ENCABEZADO -->
+  <header>
+    <div>
+      <h1>Laboratorio de Nóminas y Flujo Financiero</h1>
+      <p>3º ESO - Cultura Financiera | CPI PonteCarreira | Legislación 2026 (100% Client-Side para Moodle)</p>
+    </div>
+    <div class="badge-smi">
+      SMI 2026 (RD 126/2026): <b>17.094,00 € / año</b> (1.221 € / mes en 14 pagas)
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN MULTIPÁGINA (PESTAÑAS) -->
+  <nav class="nav-tabs-container">
+    <button type="button" class="nav-tab-btn active" onclick="switchTab('simulador')">
+      <span>🧮</span> Simulador de Nómina y Flujo
+    </button>
+    <button type="button" class="nav-tab-btn" onclick="switchTab('tablas-irpf')">
+      <span>🏛️</span> Tablas y Algoritmo IRPF 2026
+    </button>
+    <button type="button" class="nav-tab-btn" onclick="switchTab('tablas-ss')">
+      <span>🛡️</span> Bases y Cotizaciones Seg. Social 2026
+    </button>
+    <button type="button" class="nav-tab-btn" onclick="switchTab('casos-aula')">
+      <span>📝</span> Retos y Casos Prácticos (3º ESO)
+    </button>
+  </nav>
+
+  <!-- ======================================================== -->
+  <!-- VISTA 1: SIMULADOR DE NÓMINA (INTERACTIVO) -->
+  <!-- ======================================================== -->
+  <div id="view-simulador" class="tab-view active">
+    <div class="grid-simulador">
+      
+      <!-- CONTROLES -->
+      <aside class="controls-panel">
+        <h2>⚙️ Configuración del Puesto</h2>
+
+        <!-- DATO BASE: SALARIO BRUTO ANUAL -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Salario Bruto Anual de Partida</span>
+            <span id="labelSalarioAnualBase" style="color: var(--primary); font-weight: 700;">17.094,00 €/año</span>
+          </div>
+          <div class="control-desc">Dato contractual fijado en convenio para jornada completa (40h).</div>
+          <div class="btn-group">
+            <button type="button" class="btn-toggle active" id="btnSMI" onclick="setModoSalario('smi')">SMI (17.094 €)</button>
+            <button type="button" class="btn-toggle" id="btnCustom" onclick="setModoSalario('custom')">Personalizado</button>
+          </div>
+          <div id="groupCustomSalario" style="display:none; margin-top: 10px;">
+            <input type="number" id="inputSalarioAnualCustom" value="21000" min="5000" max="150000" step="500" oninput="updateCalculations()">
+            <div style="display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn-quick-salary" onclick="setQuickSalary(18000)">18.000 €</button>
+              <button type="button" class="btn-quick-salary" onclick="setQuickSalary(21000)">21.000 €</button>
+              <button type="button" class="btn-quick-salary" onclick="setQuickSalary(24000)">24.000 €</button>
+              <button type="button" class="btn-quick-salary" onclick="setQuickSalary(30000)">30.000 €</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HORAS SEMANALES -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Jornada Laboral</span>
+            <span id="labelHoras" style="color: var(--primary); font-weight: 700;">40 h / sem (100%)</span>
+          </div>
+          <div class="control-desc">Ajusta para contratos a tiempo parcial (el salario se prorratea).</div>
+          <input type="range" id="inputHoras" min="5" max="40" step="1" value="40" oninput="updateCalculations()">
+        </div>
+
+        <!-- DISTRIBUCIÓN DE PAGAS -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Distribución de Pagas</span>
+            <span id="labelPagas">14 pagas</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-toggle active" id="btn14Pagas" onclick="setPagas(14)">14 Pagas</button>
+            <button type="button" class="btn-toggle" id="btn12Pagas" onclick="setPagas(12)">12 Pagas</button>
+          </div>
+        </div>
+
+        <!-- MES A VISUALIZAR (SI 14 PAGAS) -->
+        <div class="control-group" id="groupTipoMes">
+          <div class="control-label">
+            <span>Mes a Visualizar</span>
+            <span id="labelTipoMes">Mes Ordinario</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-toggle active" id="btnMesOrd" onclick="setTipoMes('ordinario')">Mes Ordinario</button>
+            <button type="button" class="btn-toggle" id="btnMesExtra" onclick="setTipoMes('extra')">Mes con Extra</button>
+          </div>
+        </div>
+
+        <!-- GRUPO DE COTIZACIÓN SEGURIDAD SOCIAL -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Grupo Cotización (Categoría)</span>
+          </div>
+          <select id="selectGrupoCot" onchange="updateCalculations()">
+            <option value="1">Grupo 1: Ingenieros, Licenciados (Mín: 1.989,30 €)</option>
+            <option value="2">Grupo 2: Ingenieros Técnicos, Peritos (Mín: 1.649,70 €)</option>
+            <option value="3">Grupo 3: Jefes Administrativos y Taller (Mín: 1.435,20 €)</option>
+            <option value="4">Grupo 4: Ayudantes no titulados (Mín: 1.424,40 €)</option>
+            <option value="5">Grupo 5: Oficiales Administrativos (Mín: 1.424,40 €)</option>
+            <option value="6">Grupo 6: Subalternos (Mín: 1.424,40 €)</option>
+            <option value="7" selected>Grupo 7: Auxiliares Administrativos (Mín: 1.424,40 €)</option>
+            <option value="8">Grupo 8: Oficiales de 1ª y 2ª (Mín: 47,48 €/día)</option>
+            <option value="9">Grupo 9: Oficiales de 3ª y Especialistas (Mín: 47,48 €/día)</option>
+            <option value="10">Grupo 10: Peones (Mín: 47,48 €/día)</option>
+          </select>
+          <div class="control-desc" id="descGrupoCot">Base Mínima: 1.424,40 €/mes | Máxima: 5.101,20 €/mes.</div>
+        </div>
+
+        <!-- CONTRATO -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Tipo de Contrato</span>
+          </div>
+          <select id="selectContrato" onchange="updateCalculations()">
+            <option value="indefinido" selected>Indefinido ordinario (Desempleo: 1,55% / 5,50%)</option>
+            <option value="temporal">Temporal / Duración det. (Desempleo: 1,60% / 6,70%)</option>
+          </select>
+        </div>
+
+        <!-- RIESGO AT/EP -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Actividad Laboral (AT/EP)</span>
+          </div>
+          <select id="selectATEP" onchange="updateCalculations()">
+            <option value="1.50" selected>Oficina / Administración (1,50%)</option>
+            <option value="1.65">Comercio al por menor (1,65%)</option>
+            <option value="2.00">Hostelería y Restauración (2,00%)</option>
+            <option value="3.35">Transporte de mercancías (3,35%)</option>
+            <option value="3.65">Construcción / Obra (3,65%)</option>
+          </select>
+        </div>
+
+        <!-- RETENCIÓN IRPF: AUTOMÁTICA VS MANUAL -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Retención IRPF (Hacienda)</span>
+            <span id="labelIRPF" style="font-weight: 700; color: var(--irpf-color);">0,00 % (Auto)</span>
+          </div>
+          <div class="btn-group" style="margin-bottom: 6px;">
+            <button type="button" class="btn-toggle active" id="btnIRPFAuto" onclick="setModoIRPF('auto')">Auto (Tablas 2026)</button>
+            <button type="button" class="btn-toggle" id="btnIRPFManual" onclick="setModoIRPF('manual')">Manual</button>
+          </div>
+          <div id="groupIRPFManual" style="display:none;">
+            <input type="range" id="inputIRPFManual" min="0" max="25" step="0.5" value="0" oninput="updateCalculations()">
+          </div>
+          <div class="control-desc" id="descIRPF">
+            Calculado automáticamente aplicando el Art. 85 RIRPF y límites exentos 2026.
+          </div>
+        </div>
+
+        <button type="button" class="reset-btn" onclick="resetDefaults()">🔄 Restaurar Valores por Defecto (SMI 2026)</button>
+      </aside>
+
+      <!-- RESULTADOS Y NÓMINA -->
+      <main class="content-area">
+        
+        <!-- ======================================================== -->
+        <!-- JERARQUÍA DE COSTES EN 3 NIVELES ALINEADOS VERTICALMENTE -->
+        <!-- ======================================================== -->
+
+        <!-- NIVEL 1: FILA INICIAL - COSTE TOTAL DE LA EMPRESA -->
+        <section class="coste-total-banner">
+          <div class="title-area">
+            <h3>🏢 COSTE TOTAL DE LA EMPRESA (DESEMBOLSO MENSUAL)</h3>
+            <p>Suma total del Salario Bruto del trabajador + Aportación patronal obligatoria a la Seguridad Social</p>
+          </div>
+          <div class="amount-area">
+            <div class="big-amount" id="kpiCosteEmpresa">1.678,98 €</div>
+            <div class="sub-amount" id="kpiCosteEmpresaSub">Desembolso total directo del mes</div>
+          </div>
+        </section>
+
+        <!-- NIVEL 2: FILA AGRUPADA (SALARIO BRUTO + APORTACIÓN EMPRESA) -->
+        <div class="kpi-groups-row">
+          
+          <!-- BLOQUE 1: SALARIO BRUTO (DEVENGADO POR EL TRABAJADOR) -->
+          <div class="kpi-group-container bruto">
+            <div class="kpi-group-header">
+              <h4>💵 Salario Bruto (Trabajador)</h4>
+              <span class="kpi-group-subtotal" id="kpiSubtotalBruto">1.221,00 €</span>
+            </div>
+            <div class="kpi-subgrid-3">
+              <div class="kpi-mini-card neto">
+                <div class="mini-card-title">💶 1. Salario Neto</div>
+                <div class="mini-card-val" id="kpiNetoTrabajador">1.128,41 €</div>
+                <div class="mini-card-sub" id="kpiNetoSub">En cuenta bancaria</div>
+              </div>
+              <div class="kpi-mini-card irpf-trab">
+                <div class="mini-card-title">🏛️ 2. Hacienda (IRPF)</div>
+                <div class="mini-card-val" id="kpiHaciendaTrabajador">0,00 €</div>
+                <div class="mini-card-sub" id="kpiIRPFSub">Retención trabajador</div>
+              </div>
+              <div class="kpi-mini-card ss-trab">
+                <div class="mini-card-title">🛡️ 3. Seg. Social (Trab.)</div>
+                <div class="mini-card-val" id="kpiSSTrabajador">92,59 €</div>
+                <div class="mini-card-sub" id="kpiSSTrabSub">Cuota obrera (6,50%)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE 2: APORTACIÓN EMPRESA (COSTE PATRONAL AÑADIDO) -->
+          <div class="kpi-group-container empresa">
+            <div class="kpi-group-header">
+              <h4>🏢 Aportación Empresa</h4>
+              <span class="kpi-group-subtotal" id="kpiSubtotalAportacionEmpresa">457,98 €</span>
+            </div>
+            <div class="kpi-subgrid-2">
+              <div class="kpi-mini-card hac-emp">
+                <div class="mini-card-title">🏛️ 4. Hacienda Empresa</div>
+                <div class="mini-card-val" id="kpiHaciendaEmpresa">0,00 €</div>
+                <div class="mini-card-sub">Sin retención en nómina</div>
+              </div>
+              <div class="kpi-mini-card ss-emp">
+                <div class="mini-card-title">🛡️ 5. Seg. Social (Emp.)</div>
+                <div class="mini-card-val" id="kpiSSEmpresa">457,98 €</div>
+                <div class="mini-card-sub" id="kpiSSEmpSub">Cuota patronal (32,15%)</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- NIVEL 3: BARRA DE FLUJO VISUAL (SUMA HORIZONTAL = COSTE TOTAL 100%) -->
+        <section class="flow-bar-container">
+          <div class="flow-bar-title">
+            <span>Distribución del Coste Total (La suma horizontal de componentes coincide con el 100%)</span>
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);" id="labelCosteAnual">Coste anual: 22.589,76 €</span>
+          </div>
+
+          <div class="progress-flow">
+            <div class="slice-neto" id="barNeto" style="width: 67.2%;">67,2% Neto</div>
+            <div class="slice-irpf" id="barIRPF" style="width: 0%;">0% IRPF</div>
+            <div class="slice-ss-trabajador" id="barSSTrabajador" style="width: 5.5%;">5,5% SS Trab.</div>
+            <div class="slice-ss-empresa" id="barSSEmpresa" style="width: 27.3%;">27,3% SS Emp.</div>
+          </div>
+
+          <div class="flow-legend">
+            <div class="legend-item">
+              <div class="legend-color" style="background: #10b981;"></div>
+              <span><b>1. Neto Trabajador:</b> <span id="legNeto">1.128,41 €</span></span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background: #8b5cf6;"></div>
+              <span><b>2. IRPF Trabajador:</b> <span id="legIRPF">0,00 €</span></span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background: #d97706;"></div>
+              <span><b>3. Cotizaciones SS Trabajador:</b> <span id="legSSTrab">92,59 €</span></span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background: #f59e0b;"></div>
+              <span><b>4. Cotizaciones SS Empresa:</b> <span id="legSSEmp">457,98 €</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RECIBO DE SALARIOS CON TOOLTIPS -->
+        <section class="payroll-doc" id="payrollSlip">
+          <div class="doc-head">
+            <h3>Recibo Individual de Salarios (Nómina)</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Real Decreto 126/2026 & ET Art. 29</span>
+          </div>
+
+          <div class="doc-body">
+            <!-- Datos empresa y trabajador -->
+            <div class="doc-parties">
+              <div class="party-block">
+                <strong>Empresa Empleadora</strong>
+                <div><b>Empresa:</b> Proyecto Aula 3º ESO S.L.</div>
+                <div><b>C.I.F.:</b> B-15999888 | <b>CCC:</b> 15/1234567/89</div>
+                <div><b>Centro de Trabajo:</b> CPI PonteCarreira</div>
+              </div>
+              <div class="party-block">
+                <strong>Persona Trabajadora</strong>
+                <div><b>Empleado/a:</b> Estudiante Cultura Financiera</div>
+                <div><b>N.I.F.:</b> 12345678-Z | <b>NAF:</b> 15 12345678 90</div>
+                <div><b>Grupo:</b> <span id="docGrupoTxt">Grupo 7 (Auxiliares)</span> | <b>Jornada:</b> <span id="docJornadaInfo">40 h/sem (100%)</span></div>
+              </div>
+            </div>
+
+            <!-- Periodo -->
+            <div class="doc-period">
+              <span><b>Periodo de liquidación:</b> <span id="docPeriodoTxt">Mes Ordinario (30 días)</span></span>
+              <span><b>Régimen:</b> Régimen General de la Seguridad Social</span>
+            </div>
+
+            <!-- DEVENGOS -->
+            <div class="doc-section-title">I. Devengos (Salario Bruto)</div>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Concepto Salarial</th>
+                  <th class="text-right">Días/Unidades</th>
+                  <th class="text-right">Precio Ref.</th>
+                  <th class="text-right">Importe Bruto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      Salario Base (<span id="docPagasDesc">14 pagas</span>)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">💰 Salario Base</span>
+                        <span class="t-analogy">El sueldo fijo acordado por el tiempo de trabajo.</span>
+                        Retribución mensual fija según convenio colectivo o SMI.
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docDias">30 días</td>
+                  <td class="text-right" id="docPrecioDia">40,70 €</td>
+                  <td class="text-right" id="docSalarioBase">1.221,00 €</td>
+                </tr>
+                <tr id="rowPagaExtraDoc" style="display: none; background: #fef9c3;">
+                  <td>
+                    <span class="tooltip-tag">
+                      Gratificación Extraordinaria (Paga Extra)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">🎁 Paga Extraordinaria</span>
+                        <span class="t-analogy">La paga de verano o Navidad.</span>
+                        Paga extraordinaria percibida de forma íntegra en los meses de cobro.
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right">Semestre</td>
+                  <td class="text-right">—</td>
+                  <td class="text-right" id="docPagaExtraImp">1.221,00 €</td>
+                </tr>
+                <tr>
+                  <td>Complementos y pluses de convenio</td>
+                  <td class="text-right">—</td>
+                  <td class="text-right">—</td>
+                  <td class="text-right">0,00 €</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td colspan="3"><b>A. TOTAL DEVENGADO (SALARIO BRUTO)</b></td>
+                  <td class="text-right" id="docTotalDevengado" style="font-size: 14px;">1.221,00 €</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- DEDUCCIONES TRABAJADOR -->
+            <div class="doc-section-title">II. Deducciones a cargo del trabajador</div>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Concepto de Deducción</th>
+                  <th class="text-right">Base Cotización</th>
+                  <th class="text-center">Tipo (%)</th>
+                  <th class="text-right">Importe Deducido</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      1. Contingencias Comunes
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">🏥 Seguro médico y de jubilación</span>
+                        <span class="t-analogy">"Tu protección si enfermas y para tu futura pensión."</span>
+                        Cubre bajas por enfermedad común o accidente no laboral, y acumula tiempo para tu jubilación.
+                        <div class="t-reparto">
+                          <span class="t-reparto-emp">Empresa: 23,60%</span>
+                          <span class="t-reparto-trab">Tú pagas: 4,70%</span>
+                        </div>
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docBaseCC">1.424,50 €</td>
+                  <td class="text-center">4,70 %</td>
+                  <td class="text-right" id="docDedCC">66,95 €</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      2. Desempleo (<span id="docTipoContratoTxt">Indefinido</span>)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">🛡️ El colchón del paro</span>
+                        <span class="t-analogy">"Un seguro por si te quedas sin trabajo."</span>
+                        Si la empresa cierra o se extingue tu contrato, te abona una prestación mensual temporal mientras buscas empleo.
+                        <div class="t-reparto">
+                          <span class="t-reparto-emp">Empresa: 5,50%</span>
+                          <span class="t-reparto-trab">Tú pagas: 1,55%</span>
+                        </div>
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docBaseCP">1.424,50 €</td>
+                  <td class="text-center" id="docPctDesempleoTrab">1,55 %</td>
+                  <td class="text-right" id="docDedDesempleo">22,08 €</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      3. Formación Profesional (FP)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">📚 Hucha para cursos</span>
+                        Financia cursos de formación gratuitos para que los trabajadores aprendan nuevas habilidades.
+                        <div class="t-reparto">
+                          <span class="t-reparto-emp">Empresa: 0,60%</span>
+                          <span class="t-reparto-trab">Tú pagas: 0,10%</span>
+                        </div>
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docBaseFP">1.424,50 €</td>
+                  <td class="text-center">0,10 %</td>
+                  <td class="text-right" id="docDedFP">1,42 €</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      4. Mecanismo Equidad Intergeneracional (MEI)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">⏳ La hucha del Baby Boom</span>
+                        Ahorro solidario finalista para nutrir el Fondo de Reserva de las pensiones de las próximas décadas.
+                        <div class="t-reparto">
+                          <span class="t-reparto-emp">Empresa: 0,75%</span>
+                          <span class="t-reparto-trab">Tú pagas: 0,15%</span>
+                        </div>
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docBaseMEI">1.424,50 €</td>
+                  <td class="text-center">0,15 %</td>
+                  <td class="text-right" id="docDedMEI">2,14 €</td>
+                </tr>
+                <tr style="background: #fdf2f8;">
+                  <td colspan="3"><b>Total Cuota Obrera a la Seguridad Social (6,50%)</b></td>
+                  <td class="text-right" style="font-weight: 700; color: #be185d;" id="docSubtotalSSTrab">92,59 €</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="tooltip-tag">
+                      5. Retención a cuenta del I.R.P.F. (Hacienda)
+                      <span class="info-icon">i</span>
+                      <span class="tooltip-content">
+                        <span class="t-header">🏛️ Impuesto sobre la Renta</span>
+                        <span class="t-analogy">"Aportación al sostenimiento de los servicios públicos de todos."</span>
+                        Financia institutos, hospitales, carreteras, policía y bomberos. En salarios iguales al SMI está fijado al 0%.
+                      </span>
+                    </span>
+                  </td>
+                  <td class="text-right" id="docBaseIRPF">1.221,00 €</td>
+                  <td class="text-center" id="docPctIRPF">0,00 %</td>
+                  <td class="text-right" id="docDedIRPF">0,00 €</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td colspan="3"><b>B. TOTAL A DEDUCIR</b></td>
+                  <td class="text-right" id="docTotalDeducir" style="font-size: 14px; color: var(--empresa-color);">92,59 €</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- LÍQUIDO -->
+            <div class="net-box">
+              <div>
+                <div class="net-label">LÍQUIDO TOTAL A PERCIBIR (SALARIO NETO)</div>
+                <div style="font-size: 11px; color: #047857;">Transferencia directa a la cuenta bancaria del trabajador</div>
+              </div>
+              <div class="net-amount" id="docNetoAmount">1.128,41 €</div>
+            </div>
+
+            <!-- APORTACIÓN DE LA EMPRESA -->
+            <div class="company-costs-box">
+              <div style="font-weight: 700; font-size: 13px; color: #991b1b; margin-bottom: 8px;">
+                Información de Cotización de la Empresa (Cuota Patronal obligatoria)
+              </div>
+              <table class="doc-table" style="margin-bottom: 6px;">
+                <thead>
+                  <tr>
+                    <th>Concepto Empresa</th>
+                    <th class="text-right">Base Cotización</th>
+                    <th class="text-center">Tipo Empresa (%)</th>
+                    <th class="text-right">Cuota Empresa (€)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Contingencias Comunes (23,60%)</td>
+                    <td class="text-right" id="costBaseCC">1.424,50 €</td>
+                    <td class="text-center">23,60 %</td>
+                    <td class="text-right" id="costEmpCC">336,18 €</td>
+                  </tr>
+                  <tr>
+                    <td>Accidentes de Trabajo y Enf. Prof. (AT/EP)</td>
+                    <td class="text-right" id="costBaseATEP">1.424,50 €</td>
+                    <td class="text-center" id="costEmpPctATEP">1,50 %</td>
+                    <td class="text-right" id="costEmpATEP">21,37 €</td>
+                  </tr>
+                  <tr>
+                    <td>Desempleo (<span id="costEmpDescDesemp">Indefinido</span>)</td>
+                    <td class="text-right" id="costBaseDesemp">1.424,50 €</td>
+                    <td class="text-center" id="costEmpPctDesemp">5,50 %</td>
+                    <td class="text-right" id="costEmpDesemp">78,35 €</td>
+                  </tr>
+                  <tr>
+                    <td>FOGASA (Fondo Garantía Salarial)</td>
+                    <td class="text-right" id="costBaseFogasa">1.424,50 €</td>
+                    <td class="text-center">0,20 %</td>
+                    <td class="text-right" id="costEmpFogasa">2,85 €</td>
+                  </tr>
+                  <tr>
+                    <td>Formación Profesional (FP)</td>
+                    <td class="text-right" id="costBaseFP">1.424,50 €</td>
+                    <td class="text-center">0,60 %</td>
+                    <td class="text-right" id="costEmpFP">8,55 €</td>
+                  </tr>
+                  <tr>
+                    <td>Mecanismo Equidad Intergeneracional (MEI)</td>
+                    <td class="text-right" id="costBaseMEI">1.424,50 €</td>
+                    <td class="text-center">0,75 %</td>
+                    <td class="text-right" id="costEmpMEI">10,68 €</td>
+                  </tr>
+                  <tr class="row-highlight" style="background: #fee2e2;">
+                    <td colspan="2"><b>TOTAL CUOTA PATRONAL (SS EMPRESA)</b></td>
+                    <td class="text-center" id="costEmpPctTotal"><b>32,15 %</b></td>
+                    <td class="text-right" id="costEmpTotal" style="color: #991b1b; font-size: 13px;"><b>457,98 €</b></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="font-size: 11px; color: #475569;">
+                *Prorrata mensual de pagas extras computada en la base: <span id="docProrrataExtrasTxt">203,50 €/mes</span>.
+              </div>
+            </div>
+
+            <div class="print-actions" style="margin-top: 14px; display: flex; justify-content: flex-end;">
+              <button class="btn-action" onclick="window.print()">🖨️ Imprimir Nómina Oficial / Guardar PDF</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VISTA 2: TABLAS Y ALGORITMO OFICIAL DEL IRPF 2026 -->
+  <!-- ======================================================== -->
+  <div id="view-tablas-irpf" class="tab-view">
+    <div class="legal-view-card">
+      <h2>🏛️ Escala Oficial de Retenciones del IRPF (Artículo 85.1 RIRPF 2026)</h2>
+      <p class="subtitle">
+        Normativa: Real Decreto 439/2007 (Reglamento del IRPF) modificado por el RD 126/2026. Esta es la escala oficial unificada que aplican todas las empresas en España para retener el IRPF en las nóminas mensuales de los trabajadores.
+      </p>
+
+      <table class="table-legal">
+        <thead>
+          <tr>
+            <th>Tramo</th>
+            <th>Base para calcular la retención (Hasta €)</th>
+            <th class="text-right">Cuota fija acumulada (€)</th>
+            <th class="text-right">Resto base hasta (€)</th>
+            <th class="text-center">Tipo marginal aplicable (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge-tramo">1º Tramo</span></td>
+            <td>Hasta 12.450,00 €</td>
+            <td class="text-right">0,00 €</td>
+            <td class="text-right">12.450,00 €</td>
+            <td class="text-center"><b>19,00 %</b></td>
+          </tr>
+          <tr>
+            <td><span class="badge-tramo">2º Tramo</span></td>
+            <td>De 12.450,01 € a 20.200,00 €</td>
+            <td class="text-right">2.365,50 €</td>
+            <td class="text-right">7.750,00 €</td>
+            <td class="text-center"><b>24,00 %</b></td>
+          </tr>
+          <tr>
+            <td><span class="badge-tramo">3º Tramo</span></td>
+            <td>De 20.200,01 € a 35.200,00 €</td>
+            <td class="text-right">4.225,50 €</td>
+            <td class="text-right">15.000,00 €</td>
+            <td class="text-center"><b>30,00 %</b></td>
+          </tr>
+          <tr>
+            <td><span class="badge-tramo">4º Tramo</span></td>
+            <td>De 35.200,01 € a 60.000,00 €</td>
+            <td class="text-right">8.725,50 €</td>
+            <td class="text-right">24.800,00 €</td>
+            <td class="text-center"><b>37,00 %</b></td>
+          </tr>
+          <tr>
+            <td><span class="badge-tramo">5º Tramo</span></td>
+            <td>De 60.000,01 € a 300.000,00 €</td>
+            <td class="text-right">17.905,50 €</td>
+            <td class="text-right">240.000,00 €</td>
+            <td class="text-center"><b>45,00 %</b></td>
+          </tr>
+          <tr>
+            <td><span class="badge-tramo">6º Tramo</span></td>
+            <td>Más de 300.000,00 €</td>
+            <td class="text-right">125.905,50 €</td>
+            <td class="text-right">En adelante</td>
+            <td class="text-center"><b>47,00 %</b></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ======================================================== -->
+      <!-- GRÁFICO INTERACTIVO: CURVA DE RETENCIÓN IRPF 2026 -->
+      <!-- ======================================================== -->
+      <div class="chart-container-card">
+        <div class="chart-header-row">
+          <div>
+            <h3 style="color: #4c1d95; font-size: 16px; font-weight: 700; margin-bottom: 2px;">
+              📈 Curva Interactiva de Retenciones del IRPF (2026)
+            </h3>
+            <p style="font-size: 12.5px; color: #64748b; margin: 0;">
+              Visualiza el <b>Tipo Efectivo Real</b> (lo que se descuenta en nómina) frente a los <b>Tramos Marginales</b> de la ley. Pasa el ratón o toca el gráfico para explorar cualquier nivel salarial.
+            </p>
+          </div>
+          <div class="chart-range-buttons">
+            <button class="btn-chart-range active" id="btnRange45" onclick="setChartRange(45000)">Hasta 45.000 €</button>
+            <button class="btn-chart-range" id="btnRange75" onclick="setChartRange(75000)">Hasta 75.000 €</button>
+            <button class="btn-chart-range" id="btnRange120" onclick="setChartRange(120000)">Hasta 120.000 €</button>
+          </div>
+        </div>
+
+        <!-- Barra de Leyenda Interactiva -->
+        <div class="chart-legend-bar">
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: rgba(16, 185, 129, 0.25); border: 1px solid #10b981;"></span>
+            <span><b>Zona Exenta SMI 2026</b> (0% retención hasta 17.094 €)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: #7c3aed;"></span>
+            <span><b>Tipo Efectivo Real (%)</b> (Descuento final en nómina)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: #d97706; border-top: 2px dashed #d97706; height: 0; margin-top: 6px;"></span>
+            <span><b>Escala Marginal Art. 85.1</b> (Tramos teóricos)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: #dc2626; border-radius: 50%;"></span>
+            <span id="legendCurrentSalTxt"><b>Tu salario actual:</b> 17.094,00 € (0,00%)</span>
+          </div>
+        </div>
+
+        <!-- Contenedor del Canvas y Tooltip Flotante -->
+        <div class="chart-canvas-wrapper" id="chartCanvasWrapper">
+          <canvas id="irpfCanvas"></canvas>
+          <div id="chartTooltip" class="chart-tooltip-floating"></div>
+        </div>
+
+        <div class="chart-click-hint">
+          <span>💡 <b>Tip interactivo:</b> Haz clic en cualquier punto de la curva para cargar automáticamente ese salario anual en el Simulador de Nóminas.</span>
+        </div>
+
+        <!-- Explicación Didáctica para 3º ESO -->
+        <div class="chart-explanation-box">
+          <p>
+            🧠 <b>¿Por qué la curva morada real está muy por debajo de los tramos naranjas?</b><br>
+            Es el error más común al hablar de impuestos: estar en el <i>"tramo del 30%"</i> no significa que te quiten el 30% de todo tu sueldo. 
+            El tipo marginal solo se aplica a los euros que superan el umbral del tramo, y además la ley resta de tus ingresos el <b>Mínimo Personal (5.550 €)</b>, 
+            los <b>gastos deducibles (2.000 € + cotizaciones a la SS)</b> y la <b>reducción por rendimientos del trabajo</b>. Por eso, con el SMI (17.094 €) la retención es exactamente <b>0,00%</b>.
+          </p>
+        </div>
+      </div>
+
+      <!-- CALCULADORA DESGLOSE DEL ALGORITMO -->
+      <div class="irpf-step-box">
+        <h3 style="color: #6b21a8; font-size: 15px; margin-bottom: 6px;">
+          🔍 Algoritmo Oficial de Cálculo de la Retención (Paso a Paso)
+        </h3>
+        <p style="font-size: 12.5px; color: #4c1d95;">
+          A continuación se muestra cómo calcula la Agencia Tributaria el tipo de retención para el salario actual configurado en el simulador:
+        </p>
+
+        <div class="step-list">
+          <div class="step-item">
+            <span><b>Paso 1: Rendimiento Íntegro Anual (Salario Bruto)</b></span>
+            <span style="font-weight: 700; color: #1e3a8a;" id="stepRIT">17.094,00 €</span>
+          </div>
+          <div class="step-item">
+            <span><b>Paso 2: Gastos Deducibles (Art. 19.2 LIRPF)</b><br><small style="color: #64748b;">Cotizaciones SS del trabajador + 2.000 € fijos generales</small></span>
+            <span style="font-weight: 700; color: #b91c1c;" id="stepGastos">- 3.111,11 €</span>
+          </div>
+          <div class="step-item">
+            <span><b>Paso 3: Reducción por Rendimientos del Trabajo (Art. 20 LIRPF)</b><br><small style="color: #64748b;">Protección legal para rentas bajas y medianas</small></span>
+            <span style="font-weight: 700; color: #047857;" id="stepReduccion">- 7.302,00 €</span>
+          </div>
+          <div class="step-item">
+            <span><b>Paso 4: Base para Calcular la Retención (Art. 83)</b></span>
+            <span style="font-weight: 700; color: #1e3a8a;" id="stepBase">6.680,89 €</span>
+          </div>
+          <div class="step-item">
+            <span><b>Paso 5: Cuota previa menos Mínimo Personal (5.550 € × 19%)</b></span>
+            <span style="font-weight: 700; color: #1e3a8a;" id="stepCuotaPrevia">0,00 €</span>
+          </div>
+          <div class="step-item" style="background: #f5f3ff; border-left-color: #7c3aed;">
+            <span><b>Paso 6: Tipo de Retención Final resultante</b><br><small style="color: #6b21a8;">(Cuota Previa / Salario Bruto Anual) × 100</small></span>
+            <span style="font-size: 16px; font-weight: 800; color: #6d28d9;" id="stepTipoFinal">0,00 % (Exento SMI)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLA ORIENTATIVA COMPARATIVA -->
+      <h3 style="font-size: 15px; margin-top: 20px; color: #1e293b;">
+        📊 Tipos de Retención Orientativos para Salarios Comunes (2026)
+      </h3>
+      <table class="table-legal">
+        <thead>
+          <tr>
+            <th>Salario Bruto Anual</th>
+            <th>Nivel Salarial</th>
+            <th class="text-center">Tipo de Retención IRPF</th>
+            <th class="text-right">Retención Anual Estimada</th>
+            <th>Acción Didáctica</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>17.094,00 €</b> (SMI 2026)</td>
+            <td>Salario Mínimo Legal</td>
+            <td class="text-center"><span style="color:#059669; font-weight:700;">0,00 % (Exento)</span></td>
+            <td class="text-right">0,00 €</td>
+            <td><button class="btn-quick-salary" onclick="loadSalaryToSim(17094)">Probar en Simulador</button></td>
+          </tr>
+          <tr>
+            <td><b>21.000,00 €</b></td>
+            <td>Técnico / Administrativo</td>
+            <td class="text-center"><b>~ 8,30 %</b></td>
+            <td class="text-right">~ 1.743,00 €</td>
+            <td><button class="btn-quick-salary" onclick="loadSalaryToSim(21000)">Probar en Simulador</button></td>
+          </tr>
+          <tr>
+            <td><b>25.000,00 €</b></td>
+            <td>Salario Medio España</td>
+            <td class="text-center"><b>~ 12,50 %</b></td>
+            <td class="text-right">~ 3.125,00 €</td>
+            <td><button class="btn-quick-salary" onclick="loadSalaryToSim(25000)">Probar en Simulador</button></td>
+          </tr>
+          <tr>
+            <td><b>30.000,00 €</b></td>
+            <td>Cualificado</td>
+            <td class="text-center"><b>~ 15,60 %</b></td>
+            <td class="text-right">~ 4.680,00 €</td>
+            <td><button class="btn-quick-salary" onclick="loadSalaryToSim(30000)">Probar en Simulador</button></td>
+          </tr>
+          <tr>
+            <td><b>40.000,00 €</b></td>
+            <td>Mando Intermedio / Ingeniero</td>
+            <td class="text-center"><b>~ 19,80 %</b></td>
+            <td class="text-right">~ 7.920,00 €</td>
+            <td><button class="btn-quick-salary" onclick="loadSalaryToSim(40000)">Probar en Simulador</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VISTA 3: TABLAS DE LA SEGURIDAD SOCIAL 2026 -->
+  <!-- ======================================================== -->
+  <div id="view-tablas-ss" class="tab-view">
+    <div class="legal-view-card">
+      <h2>🛡️ Bases Oficiales de Cotización por Grupos Profesionales (Orden PJC/297/2026)</h2>
+      <p class="subtitle">
+        En España existen 11 grupos de cotización según la titulación y categoría. La cotización mensual no puede ser inferior a la base mínima ni superior al tope máximo de 5.101,20 €/mes.
+      </p>
+
+      <table class="table-legal">
+        <thead>
+          <tr>
+            <th>Grupo</th>
+            <th>Categoría Profesional</th>
+            <th>Tipo Base</th>
+            <th class="text-right">Base Mínima (2026)</th>
+            <th class="text-right">Base Máxima (2026)</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>1</b></td>
+            <td>Ingenieros y Licenciados; Alta Dirección</td>
+            <td>Mensual</td>
+            <td class="text-right"><b>1.989,30 € / mes</b></td>
+            <td class="text-right">5.101,20 € / mes</td>
+            <td><button class="btn-quick-salary" onclick="loadGroupToSim(1)">Seleccionar</button></td>
+          </tr>
+          <tr>
+            <td><b>2</b></td>
+            <td>Ingenieros Técnicos, Peritos y Ayudantes Titulados</td>
+            <td>Mensual</td>
+            <td class="text-right"><b>1.649,70 € / mes</b></td>
+            <td class="text-right">5.101,20 € / mes</td>
+            <td><button class="btn-quick-salary" onclick="loadGroupToSim(2)">Seleccionar</button></td>
+          </tr>
+          <tr>
+            <td><b>3</b></td>
+            <td>Jefes Administrativos y de Taller</td>
+            <td>Mensual</td>
+            <td class="text-right"><b>1.435,20 € / mes</b></td>
+            <td class="text-right">5.101,20 € / mes</td>
+            <td><button class="btn-quick-salary" onclick="loadGroupToSim(3)">Seleccionar</button></td>
+          </tr>
+          <tr style="background: #f0fdf4;">
+            <td><b>4-7</b></td>
+            <td><b>Auxiliares Administrativos, Oficiales y Subalternos</b> (Grupo SMI)</td>
+            <td>Mensual</td>
+            <td class="text-right"><b>1.424,40 € / mes</b></td>
+            <td class="text-right">5.101,20 € / mes</td>
+            <td><button class="btn-quick-salary" onclick="loadGroupToSim(7)">Seleccionar</button></td>
+          </tr>
+          <tr>
+            <td><b>8-11</b></td>
+            <td>Oficiales de 1ª, 2ª, Peones y menores de 18 años</td>
+            <td>Diaria</td>
+            <td class="text-right"><b>47,48 € / día</b></td>
+            <td class="text-right">170,04 € / día</td>
+            <td><button class="btn-quick-salary" onclick="loadGroupToSim(8)">Seleccionar</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- CUADRO DE TIPOS DE COTIZACIÓN -->
+      <h3 style="font-size: 15px; margin-top: 24px; color: #1e293b;">
+        ⚖️ Tipos y Cuotas de Cotización del Régimen General (Ejercicio 2026)
+      </h3>
+      <table class="table-legal">
+        <thead>
+          <tr>
+            <th>Concepto de Cotización</th>
+            <th class="text-center">Tipo Total</th>
+            <th class="text-center" style="color: #b91c1c;">A Cargo Empresa</th>
+            <th class="text-center" style="color: #047857;">A Cargo Trabajador</th>
+            <th>Finalidad Protectora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Contingencias Comunes</b></td>
+            <td class="text-center"><b>28,30 %</b></td>
+            <td class="text-center">23,60 %</td>
+            <td class="text-center">4,70 %</td>
+            <td>Enfermedad común, incapacidad temporal y jubilación.</td>
+          </tr>
+          <tr>
+            <td><b>Desempleo (Indefinido)</b></td>
+            <td class="text-center"><b>7,05 %</b></td>
+            <td class="text-center">5,50 %</td>
+            <td class="text-center">1,55 %</td>
+            <td>Prestación contributiva por desempleo ("el paro").</td>
+          </tr>
+          <tr>
+            <td><b>Desempleo (Temporal)</b></td>
+            <td class="text-center"><b>8,30 %</b></td>
+            <td class="text-center">6,70 %</td>
+            <td class="text-center">1,60 %</td>
+            <td>Mayor cotización para desincentivar la temporalidad.</td>
+          </tr>
+          <tr>
+            <td><b>FOGASA (Garantía Salarial)</b></td>
+            <td class="text-center"><b>0,20 %</b></td>
+            <td class="text-center">0,20 %</td>
+            <td class="text-center">0,00 %</td>
+            <td>Garantiza el pago de salarios si la empresa quiebra.</td>
+          </tr>
+          <tr>
+            <td><b>Formación Profesional</b></td>
+            <td class="text-center"><b>0,70 %</b></td>
+            <td class="text-center">0,60 %</td>
+            <td class="text-center">0,10 %</td>
+            <td>Cursos y cualificación técnica de trabajadores.</td>
+          </tr>
+          <tr>
+            <td><b>MEI (Equidad Intergeneracional)</b></td>
+            <td class="text-center"><b>0,90 %</b></td>
+            <td class="text-center">0,75 %</td>
+            <td class="text-center">0,15 %</td>
+            <td>Fondo de Reserva para las pensiones del Baby Boom.</td>
+          </tr>
+          <tr>
+            <td><b>Accidentes de Trabajo (AT y EP)</b></td>
+            <td class="text-center"><b>1,50% - 3,65%</b></td>
+            <td class="text-center">100% Empresa</td>
+            <td class="text-center">0,00 %</td>
+            <td>Cubre accidentes laborales según el riesgo del puesto.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VISTA 4: CASOS PRÁCTICOS PARA EL AULA (3º ESO) -->
+  <!-- ======================================================== -->
+  <div id="view-casos-aula" class="tab-view">
+    <div class="legal-view-card">
+      <h2>📝 Retos y Casos Prácticos de Cultura Financiera</h2>
+      <p class="subtitle">
+        Pon a prueba tus conocimientos resolviendo estos 4 dilemas financieros reales. Selecciona tu respuesta y haz clic en "Comprobar".
+      </p>
+
+      <!-- RETO 1 -->
+      <div class="challenge-card" id="card-reto1">
+        <h3>Reto 1: El dilema de las 12 vs 14 pagas</h3>
+        <p class="challenge-question">
+          Dos amigos de PonteCarreira son contratados con el mismo salario bruto anual de <b>21.000 €</b>. A Manuel le pagan en 12 pagas y a Laura en 14 pagas. Al acabar el año, ¿quién ha ganado más dinero neto y quién ha cotizado más a la Seguridad Social?
+        </p>
+        <div class="challenge-options">
+          <label class="opt-label">
+            <input type="radio" name="reto1" value="A">
+            A) Manuel gana más porque cada mes cobra más dinero en su cuenta.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto1" value="B">
+            B) Laura gana más porque recibe dos pagas extras dobles en junio y diciembre.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto1" value="C">
+            C) Los dos ganan exactamente lo mismo al año y cotizan exactamente lo mismo a la Seguridad Social.
+          </label>
+        </div>
+        <button class="btn-action" onclick="checkChallenge(1, 'C', '¡Correcto! En ambos casos el salario anual pactado es 21.000 € y la base mensual de cotización es idéntica (1.750 €/mes). Solo cambia cómo se distribuye el dinero en el calendario.')">Comprobar Respuesta</button>
+        <div class="challenge-feedback" id="feedback-reto1"></div>
+      </div>
+
+      <!-- RETO 2 -->
+      <div class="challenge-card" id="card-reto2">
+        <h3>Reto 2: El misterio del Salario Mínimo y el IRPF</h3>
+        <p class="challenge-question">
+          Lucía cobra exactamente el SMI en 2026 (17.094 € brutos anuales). Su nómina muestra una retención de IRPF del <b>0,00 %</b>. Su primo le dice que la empresa se ha equivocado porque todo el mundo tiene que pagar impuestos. ¿Tiene razón su primo?
+        </p>
+        <div class="challenge-options">
+          <label class="opt-label">
+            <input type="radio" name="reto2" value="A">
+            A) Sí, la empresa ha cometido un error y Lucía tendrá una multa de Hacienda.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto2" value="B">
+            B) No, la ley establece un límite exento que iguala el SMI para proteger las rentas más modestas de retenciones fiscales.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto2" value="C">
+            C) No, porque los contratos indefinidos nunca pagan IRPF.
+          </label>
+        </div>
+        <button class="btn-action" onclick="checkChallenge(2, 'B', '¡Exacto! El artículo 81 del Reglamento del IRPF fija el límite excluido de retención en 17.094 € anuales para que los perceptores del SMI cobren su retribución íntegra sin adelantos a Hacienda.')">Comprobar Respuesta</button>
+        <div class="challenge-feedback" id="feedback-reto2"></div>
+      </div>
+
+      <!-- RETO 3 -->
+      <div class="challenge-card" id="card-reto3">
+        <h3>Reto 3: El contrato a tiempo parcial (Media Jornada)</h3>
+        <p class="challenge-question">
+          Marcos trabaja a media jornada (<b>20 horas a la semana</b>) en un puesto que a jornada completa (40h) cobraría el SMI de 17.094 €/año en 14 pagas. ¿Cuánto cobrará de salario bruto mensual ordinario?
+        </p>
+        <div class="challenge-options">
+          <label class="opt-label">
+            <input type="radio" name="reto3" value="A">
+            A) Cobrará 1.221,00 € porque el Salario Mínimo es obligatorio para todo el mundo.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto3" value="B">
+            B) Cobrará la mitad del SMI: 610,50 € brutos al mes en 14 pagas (8.547 € al año).
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto3" value="C">
+            C) Cobrará 1.424,50 € al mes.
+          </label>
+        </div>
+        <button class="btn-action" onclick="checkChallenge(3, 'B', '¡Correcto! El Estatuto de los Trabajadores estipula que las retribuciones a tiempo parcial se perciben a prorrata de la jornada realizada. A 20 horas (50% de la jornada) le corresponde exactamente la mitad: 610,50 €/mes en 14 pagas.')">Comprobar Respuesta</button>
+        <div class="challenge-feedback" id="feedback-reto3"></div>
+      </div>
+
+      <!-- RETO 4 -->
+      <div class="challenge-card" id="card-reto4">
+        <h3>Reto 4: El verdadero coste de contratar a alguien</h3>
+        <p class="challenge-question">
+          Una pequeña empresa contrata a una trabajadora con el SMI (1.221 € brutos al mes en 14 pagas). La trabajadora recibe en su cuenta bancaria <b>1.128,41 € netos</b> en marzo. El dueño de la empresa dice que a él ese mes esa trabajadora le ha costado más de <b>1.670 €</b>. ¿Es cierto o exagera?
+        </p>
+        <div class="challenge-options">
+          <label class="opt-label">
+            <input type="radio" name="reto4" value="A">
+            A) Exagera, la empresa solo paga los 1.128,41 € que le transfirió a la empleada.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto4" value="B">
+            B) Es rigurosamente cierto: la empresa paga el salario bruto (1.221 €) más la cuota patronal a la Seguridad Social (457,98 €), sumando 1.678,98 € de desembolso ese mes.
+          </label>
+          <label class="opt-label">
+            <input type="radio" name="reto4" value="C">
+            C) Falso, la Seguridad Social la paga íntegramente el Estado.
+          </label>
+        </div>
+        <button class="btn-action" onclick="checkChallenge(4, 'B', '¡Brillante! Esta es una de las lecciones fundamentales de Cultura Financiera: la empresa paga ~32% extra a la Seguridad Social por encima del salario bruto. Por eso el coste real para el empleador es de 1.678,98 €.')">Comprobar Respuesta</button>
+        <div class="challenge-feedback" id="feedback-reto4"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- JAVASCRIPT CLIENT-SIDE PURO (SIN SERVIDOR, 100% MOODLE READY) -->
+<script>
+  // Estado centralizado
+  const state = {
+    smiAnualFull: 17094.00,
+    salarioAnualBase: 17094.00,
+    pagas: 14,
+    tipoMes: 'ordinario',
+    horas: 40,
+    grupoCot: 7,
+    tipoContrato: 'indefinido',
+    tipoATEP: 1.50,
+    modoIRPF: 'auto',
+    tipoIRPFManual: 0.0,
+    modoSalario: 'smi'
+  };
+
+  // Bases mínimas según Orden PJC/297/2026 (mensuales)
+  const basesMinimasGrupos = {
+    1: 1989.30,
+    2: 1649.70,
+    3: 1435.20,
+    4: 1424.40,
+    5: 1424.40,
+    6: 1424.40,
+    7: 1424.40,
+    8: 47.48 * 30, // 1.424,40
+    9: 47.48 * 30,
+    10: 47.48 * 30
+  };
+  const baseMaximaGeneral = 5101.20;
+
+  // Navegación entre pestañas
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-view').forEach(view => view.classList.remove('active'));
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.classList.remove('active'));
+
+    const activeView = document.getElementById('view-' + tabId);
+    if (activeView) activeView.classList.add('active');
+
+    const activeBtn = Array.from(document.querySelectorAll('.nav-tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+    if (activeBtn) activeBtn.classList.add('active');
+
+    // Si entramos en IRPF, refrescamos el desglose paso a paso y el gráfico interactivo
+    if (tabId === 'tablas-irpf') {
+      actualizarDesgloseIRPF();
+      requestAnimationFrame(() => {
+        renderIRPFChart();
+      });
+    }
+  }
+
+  function setPagas(n) {
+    state.pagas = n;
+    document.getElementById('btn14Pagas').classList.toggle('active', n === 14);
+    document.getElementById('btn12Pagas').classList.toggle('active', n === 12);
+    document.getElementById('labelPagas').textContent = n + ' pagas';
+    document.getElementById('groupTipoMes').style.display = (n === 12) ? 'none' : 'block';
+    if (n === 12) state.tipoMes = 'ordinario';
+    updateCalculations();
+  }
+
+  function setTipoMes(m) {
+    state.tipoMes = m;
+    document.getElementById('btnMesOrd').classList.toggle('active', m === 'ordinario');
+    document.getElementById('btnMesExtra').classList.toggle('active', m === 'extra');
+    document.getElementById('labelTipoMes').textContent = m === 'ordinario' ? 'Mes Ordinario' : 'Mes con Paga Extra';
+    updateCalculations();
+  }
+
+  function setModoSalario(modo) {
+    state.modoSalario = modo;
+    document.getElementById('btnSMI').classList.toggle('active', modo === 'smi');
+    document.getElementById('btnCustom').classList.toggle('active', modo === 'custom');
+    document.getElementById('groupCustomSalario').style.display = (modo === 'custom') ? 'block' : 'none';
+    updateCalculations();
+  }
+
+  function setQuickSalary(amt) {
+    document.getElementById('inputSalarioAnualCustom').value = amt;
+    updateCalculations();
+  }
+
+  function setModoIRPF(modo) {
+    state.modoIRPF = modo;
+    document.getElementById('btnIRPFAuto').classList.toggle('active', modo === 'auto');
+    document.getElementById('btnIRPFManual').classList.toggle('active', modo === 'manual');
+    document.getElementById('groupIRPFManual').style.display = (modo === 'manual') ? 'block' : 'none';
+    updateCalculations();
+  }
+
+  function loadSalaryToSim(amt) {
+    state.modoSalario = 'custom';
+    document.getElementById('btnSMI').classList.remove('active');
+    document.getElementById('btnCustom').classList.add('active');
+    document.getElementById('groupCustomSalario').style.display = 'block';
+    document.getElementById('inputSalarioAnualCustom').value = amt;
+    switchTab('simulador');
+    updateCalculations();
+    showToast(`✅ Salario de ${fmt(amt)} cargado en el Simulador`);
+  }
+
+  function loadGroupToSim(grp) {
+    document.getElementById('selectGrupoCot').value = grp;
+    switchTab('simulador');
+    updateCalculations();
+  }
+
+  function resetDefaults() {
+    state.pagas = 14;
+    state.tipoMes = 'ordinario';
+    state.horas = 40;
+    state.grupoCot = 7;
+    state.tipoContrato = 'indefinido';
+    state.tipoATEP = 1.50;
+    state.modoIRPF = 'auto';
+    state.tipoIRPFManual = 0.0;
+    state.modoSalario = 'smi';
+
+    document.getElementById('inputHoras').value = 40;
+    document.getElementById('selectGrupoCot').value = '7';
+    document.getElementById('selectContrato').value = 'indefinido';
+    document.getElementById('selectATEP').value = '1.50';
+    document.getElementById('inputIRPFManual').value = 0;
+    document.getElementById('inputSalarioAnualCustom').value = 21000;
+
+    setPagas(14);
+    setTipoMes('ordinario');
+    setModoSalario('smi');
+    setModoIRPF('auto');
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  // ========================================================
+  // ALGORITMO OFICIAL IRPF 2026 (REGLAMENTO ART. 80-86)
+  // ========================================================
+  function calcularIRPFOficial(salarioAnual, tipoContrato) {
+    const RIT = salarioAnual;
+    if (RIT <= 17094.00) {
+      return { tipo: 0.0, cuota: 0.0, base: 0, gastos: 0, reduccion: 0, exento: true };
+    }
+
+    // 1. Gastos deducibles (Art. 19.2)
+    const pctSS = (tipoContrato === 'indefinido') ? 0.0650 : 0.0655;
+    const cotizacionesSS = RIT * pctSS;
+    const otrosGastos = 2000.00;
+    const totalGastos = cotizacionesSS + otrosGastos;
+    const RNP = Math.max(0, RIT - totalGastos);
+
+    // 2. Reducción rendimientos del trabajo (Art. 20)
+    let reduccion = 0;
+    if (RNP <= 14852.00) {
+      reduccion = 7302.00;
+    } else if (RNP <= 19747.50) {
+      reduccion = Math.max(0, 7302.00 - 1.4925 * (RNP - 14852.00));
+    }
+
+    // 3. Base para calcular retención
+    const baseRet = Math.max(0, RNP - reduccion);
+
+    // 4. Escala Art. 85.1
+    function escala85(b) {
+      if (b <= 0) return 0;
+      if (b <= 12450) return b * 0.19;
+      if (b <= 20200) return 2365.50 + (b - 12450) * 0.24;
+      if (b <= 35200) return 4225.50 + (b - 20200) * 0.30;
+      if (b <= 60000) return 8725.50 + (b - 35200) * 0.37;
+      if (b <= 300000) return 17905.50 + (b - 60000) * 0.45;
+      return 125905.50 + (b - 300000) * 0.47;
+    }
+
+    const cuota1 = escala85(baseRet);
+    const cuota2 = escala85(5550.00); // Mínimo personal contribuyente (5550 * 19% = 1054.50 €)
+    let cuotaPrevia = Math.max(0, cuota1 - cuota2);
+
+    // Deducción en cuota específica del SMI para suavizar el salto
+    if (RIT <= 20048.45) {
+      const dedSMI = Math.max(0, 590.89 - 0.20 * (RIT - 17094.00));
+      cuotaPrevia = Math.max(0, cuotaPrevia - dedSMI);
+    }
+
+    const tipoResultante = Math.max(0, (cuotaPrevia / RIT) * 100);
+    return {
+      tipo: parseFloat(tipoResultante.toFixed(2)),
+      cuota: parseFloat(cuotaPrevia.toFixed(2)),
+      base: parseFloat(baseRet.toFixed(2)),
+      gastos: parseFloat(totalGastos.toFixed(2)),
+      reduccion: parseFloat(reduccion.toFixed(2)),
+      exento: tipoResultante === 0
+    };
+  }
+
+  function updateCalculations() {
+    // 1. Obtener valores de la interfaz
+    state.horas = parseInt(document.getElementById('inputHoras').value, 10);
+    const factorJornada = state.horas / 40.0;
+    document.getElementById('labelHoras').textContent = `${state.horas} h / sem (${(factorJornada * 100).toFixed(0)}%)`;
+
+    state.grupoCot = parseInt(document.getElementById('selectGrupoCot').value, 10);
+    state.tipoContrato = document.getElementById('selectContrato').value;
+    state.tipoATEP = parseFloat(document.getElementById('selectATEP').value);
+
+    // 2. Salario Anual Base de Partida (a jornada completa)
+    let salarioAnualBase = (state.modoSalario === 'smi') 
+      ? state.smiAnualFull 
+      : (parseFloat(document.getElementById('inputSalarioAnualCustom').value) || 21000);
+    
+    state.salarioAnualBase = salarioAnualBase;
+    document.getElementById('labelSalarioAnualBase').textContent = fmt(salarioAnualBase) + '/año';
+
+    // 3. Salario Anual Real ajustado por jornada
+    let salarioAnualReal = salarioAnualBase * factorJornada;
+
+    // 4. Salario mensual devengado según pagas
+    let salarioDevengadoMes = 0;
+    let pagaExtraDevengada = 0;
+
+    if (state.pagas === 14) {
+      let cuantiaPaga = salarioAnualReal / 14.0;
+      salarioDevengadoMes = cuantiaPaga;
+      if (state.tipoMes === 'extra') {
+        pagaExtraDevengada = cuantiaPaga;
+      }
+    } else {
+      salarioDevengadoMes = salarioAnualReal / 12.0;
+      pagaExtraDevengada = 0;
+    }
+    let totalDevengado = salarioDevengadoMes + pagaExtraDevengada;
+
+    // 5. Bases de cotización a la Seguridad Social con topes legales Orden PJC/297/2026
+    let baseMinimaGrupo = (basesMinimasGrupos[state.grupoCot] || 1424.40) * factorJornada;
+    let baseMaximaGrupo = baseMaximaGeneral * factorJornada;
+
+    let baseCotizacionMensual = salarioAnualReal / 12.0;
+    // Aplicación de topes mínimos y máximos por categoría
+    baseCotizacionMensual = Math.max(baseMinimaGrupo, Math.min(baseMaximaGrupo, baseCotizacionMensual));
+
+    let bccc = baseCotizacionMensual;
+    let bccp = baseCotizacionMensual;
+
+    // 6. Porcentajes de desempleo según contrato
+    let pctDesempTrab = (state.tipoContrato === 'indefinido') ? 1.55 : 1.60;
+    let pctDesempEmp = (state.tipoContrato === 'indefinido') ? 5.50 : 6.70;
+
+    // 7. Deducciones Trabajador
+    let dedCC = bccc * 0.0470;
+    let dedDesemp = bccp * (pctDesempTrab / 100.0);
+    let dedFP = bccp * 0.0010;
+    let dedMEI = bccc * 0.0015;
+    let totalSSTrabajador = dedCC + dedDesemp + dedFP + dedMEI;
+
+    // 8. IRPF
+    let tipoIRPFEfectivo = 0.0;
+    let irpfInfo = calcularIRPFOficial(salarioAnualReal, state.tipoContrato);
+
+    if (state.modoIRPF === 'auto') {
+      tipoIRPFEfectivo = irpfInfo.tipo;
+      document.getElementById('labelIRPF').textContent = tipoIRPFEfectivo.toFixed(2) + ' % (Auto)';
+      document.getElementById('descIRPF').textContent = irpfInfo.exento 
+        ? 'Exento de retención por no superar el límite de rentas (SMI 2026).' 
+        : `Tipo automático según escala art. 85 RIRPF (Cuota anual: ${fmt(irpfInfo.cuota)})`;
+    } else {
+      tipoIRPFEfectivo = parseFloat(document.getElementById('inputIRPFManual').value) || 0;
+      document.getElementById('labelIRPF').textContent = tipoIRPFEfectivo.toFixed(2) + ' % (Manual)';
+      document.getElementById('descIRPF').textContent = 'Tipo de retención personalizado fijado manualmente.';
+    }
+
+    let dedIRPF = totalDevengado * (tipoIRPFEfectivo / 100.0);
+    let totalDeducciones = totalSSTrabajador + dedIRPF;
+    let liquidoNeto = totalDevengado - totalDeducciones;
+
+    // 9. Costes Empresa
+    let empCC = bccc * 0.2360;
+    let empATEP = bccp * (state.tipoATEP / 100.0);
+    let empDesemp = bccp * (pctDesempEmp / 100.0);
+    let empFogasa = bccp * 0.0020;
+    let empFP = bccp * 0.0060;
+    let empMEI = bccc * 0.0075;
+    let totalSSEmpresa = empCC + empATEP + empDesemp + empFogasa + empFP + empMEI;
+    let pctTotalSSEmpresa = 23.60 + state.tipoATEP + pctDesempEmp + 0.20 + 0.60 + 0.75;
+
+    let costeEmpresaMes = totalDevengado + totalSSEmpresa;
+    let costeEmpresaAnual = salarioAnualReal + (totalSSEmpresa * 12.0);
+
+    // 10. Actualizar Fila 1: Coste Total Empresa
+    document.getElementById('kpiCosteEmpresa').textContent = fmt(costeEmpresaMes);
+    document.getElementById('kpiCosteEmpresaSub').textContent = state.pagas === 14 && state.tipoMes === 'extra' 
+      ? 'Desembolso total del mes (incluye nómina ordinaria + paga extra)' 
+      : 'Desembolso total directo del mes';
+
+    // 10.1 Actualizar Fila 2: Bloque Salario Bruto (Devengado Trabajador)
+    document.getElementById('kpiSubtotalBruto').textContent = fmt(totalDevengado);
+    document.getElementById('kpiNetoTrabajador').textContent = fmt(liquidoNeto);
+    document.getElementById('kpiNetoSub').textContent = state.pagas === 14 && state.tipoMes === 'extra' 
+      ? '¡Cobro doble semestral!' 
+      : 'En cuenta bancaria';
+    document.getElementById('kpiHaciendaTrabajador').textContent = fmt(dedIRPF);
+    document.getElementById('kpiIRPFSub').textContent = tipoIRPFEfectivo > 0 ? `Tipo: ${tipoIRPFEfectivo.toFixed(2)}%` : 'Exento SMI 2026';
+    document.getElementById('kpiSSTrabajador').textContent = fmt(totalSSTrabajador);
+    document.getElementById('kpiSSTrabSub').textContent = `Cuota obrera: ${(pctDesempTrab + 4.70 + 0.10 + 0.15).toFixed(2)}%`;
+
+    // 10.2 Actualizar Fila 2: Bloque Aportación Empresa (Coste Añadido)
+    document.getElementById('kpiSubtotalAportacionEmpresa').textContent = fmt(totalSSEmpresa);
+    document.getElementById('kpiHaciendaEmpresa').textContent = '0,00 €';
+    document.getElementById('kpiSSEmpresa').textContent = fmt(totalSSEmpresa);
+    document.getElementById('kpiSSEmpSub').textContent = `Cuota patronal: ${pctTotalSSEmpresa.toFixed(2)}%`;
+
+    // 11. Actualizar Fila 3: Barra de porcentajes (La suma horizontal de componentes es exactamente el 100%)
+    let pNeto = (liquidoNeto / costeEmpresaMes) * 100;
+    let pIRPF = (dedIRPF / costeEmpresaMes) * 100;
+    let pSSTrab = (totalSSTrabajador / costeEmpresaMes) * 100;
+    let pSSEmp = (totalSSEmpresa / costeEmpresaMes) * 100;
+
+    document.getElementById('barNeto').style.width = pNeto.toFixed(1) + '%';
+    document.getElementById('barNeto').textContent = pNeto > 10 ? pNeto.toFixed(1) + '% Neto' : '';
+
+    document.getElementById('barIRPF').style.width = pIRPF.toFixed(1) + '%';
+    document.getElementById('barIRPF').textContent = pIRPF > 4 ? pIRPF.toFixed(1) + '% IRPF' : '';
+
+    document.getElementById('barSSTrabajador').style.width = pSSTrab.toFixed(1) + '%';
+    document.getElementById('barSSTrabajador').textContent = pSSTrab > 4 ? pSSTrab.toFixed(1) + '% SS Tr.' : '';
+
+    document.getElementById('barSSEmpresa').style.width = pSSEmp.toFixed(1) + '%';
+    document.getElementById('barSSEmpresa').textContent = pSSEmp > 10 ? pSSEmp.toFixed(1) + '% SS Emp.' : '';
+
+    document.getElementById('labelCosteAnual').textContent = `Coste anual empresa: ${fmt(costeEmpresaAnual)}`;
+    document.getElementById('legNeto').textContent = fmt(liquidoNeto);
+    document.getElementById('legIRPF').textContent = fmt(dedIRPF);
+    document.getElementById('legSSTrab').textContent = fmt(totalSSTrabajador);
+    document.getElementById('legSSEmp').textContent = fmt(totalSSEmpresa);
+
+    // 12. Actualizar Nómina
+    document.getElementById('docGrupoTxt').textContent = `Grupo ${state.grupoCot}`;
+    document.getElementById('docJornadaInfo').textContent = `${state.horas} h/sem (${(factorJornada * 100).toFixed(0)}%)`;
+    document.getElementById('docPeriodoTxt').textContent = state.pagas === 14 && state.tipoMes === 'extra'
+      ? 'Mes con Paga Extraordinaria (Junio / Diciembre)'
+      : (state.pagas === 12 ? 'Mes Ordinario (12 pagas con prorrata)' : 'Mes Ordinario (14 pagas)');
+
+    document.getElementById('docPagasDesc').textContent = state.pagas === 14 ? '14 pagas' : '12 pagas con prorrata';
+    document.getElementById('docSalarioBase').textContent = fmt(salarioDevengadoMes);
+    document.getElementById('docPrecioDia').textContent = fmt(salarioDevengadoMes / 30);
+
+    const rowExtra = document.getElementById('rowPagaExtraDoc');
+    if (state.pagas === 14 && state.tipoMes === 'extra') {
+      rowExtra.style.display = 'table-row';
+      document.getElementById('docPagaExtraImp').textContent = fmt(pagaExtraDevengada);
+    } else {
+      rowExtra.style.display = 'none';
+    }
+
+    document.getElementById('docTotalDevengado').textContent = fmt(totalDevengado);
+    document.getElementById('docBaseCC').textContent = fmt(bccc);
+    document.getElementById('docDedCC').textContent = fmt(dedCC);
+    document.getElementById('docBaseCP').textContent = fmt(bccp);
+    document.getElementById('docTipoContratoTxt').textContent = state.tipoContrato === 'indefinido' ? 'Indefinido' : 'Temporal';
+    document.getElementById('docPctDesempleoTrab').textContent = pctDesempTrab.toFixed(2) + ' %';
+    document.getElementById('docDedDesempleo').textContent = fmt(dedDesemp);
+    document.getElementById('docBaseFP').textContent = fmt(bccp);
+    document.getElementById('docDedFP').textContent = fmt(dedFP);
+    document.getElementById('docBaseMEI').textContent = fmt(bccc);
+    document.getElementById('docDedMEI').textContent = fmt(dedMEI);
+    document.getElementById('docSubtotalSSTrab').textContent = fmt(totalSSTrabajador);
+
+    document.getElementById('docBaseIRPF').textContent = fmt(totalDevengado);
+    document.getElementById('docPctIRPF').textContent = tipoIRPFEfectivo.toFixed(2) + ' %';
+    document.getElementById('docDedIRPF').textContent = fmt(dedIRPF);
+    document.getElementById('docTotalDeducir').textContent = fmt(totalDeducciones);
+    document.getElementById('docNetoAmount').textContent = fmt(liquidoNeto);
+
+    // Cuota Patronal
+    document.getElementById('costBaseCC').textContent = fmt(bccc);
+    document.getElementById('costEmpCC').textContent = fmt(empCC);
+    document.getElementById('costBaseATEP').textContent = fmt(bccp);
+    document.getElementById('costEmpPctATEP').textContent = state.tipoATEP.toFixed(2) + ' %';
+    document.getElementById('costEmpATEP').textContent = fmt(empATEP);
+    document.getElementById('costBaseDesemp').textContent = fmt(bccp);
+    document.getElementById('costEmpDescDesemp').textContent = state.tipoContrato === 'indefinido' ? 'Indefinido' : 'Temporal';
+    document.getElementById('costEmpPctDesemp').textContent = pctDesempEmp.toFixed(2) + ' %';
+    document.getElementById('costEmpDesemp').textContent = fmt(empDesemp);
+    document.getElementById('costBaseFogasa').textContent = fmt(bccp);
+    document.getElementById('costEmpFogasa').textContent = fmt(empFogasa);
+    document.getElementById('costBaseFP').textContent = fmt(bccp);
+    document.getElementById('costEmpFP').textContent = fmt(empFP);
+    document.getElementById('costBaseMEI').textContent = fmt(bccc);
+    document.getElementById('costEmpMEI').textContent = fmt(empMEI);
+    document.getElementById('costEmpPctTotal').textContent = pctTotalSSEmpresa.toFixed(2) + ' %';
+    document.getElementById('costEmpTotal').textContent = fmt(totalSSEmpresa);
+
+    let prorrataMensualExtras = (salarioAnualReal / 12.0) - (salarioAnualReal / 14.0);
+    document.getElementById('docProrrataExtrasTxt').textContent = state.pagas === 14 
+      ? fmt(prorrataMensualExtras) + '/mes'
+      : 'Incluida en el salario mensual';
+
+    // Actualizar texto explicativo del grupo de cotización
+    document.getElementById('descGrupoCot').textContent = `Base Mínima del grupo: ${fmt(baseMinimaGrupo)} | Tope Máximo: ${fmt(baseMaximaGrupo)}.`;
+
+    // Sincronizar desglose de IRPF y gráfico
+    actualizarDesgloseIRPF();
+    renderIRPFChart();
+  }
+
+  function actualizarDesgloseIRPF() {
+    const factorJornada = state.horas / 40.0;
+    const salarioAnualReal = state.salarioAnualBase * factorJornada;
+    const info = calcularIRPFOficial(salarioAnualReal, state.tipoContrato);
+
+    document.getElementById('stepRIT').textContent = fmt(salarioAnualReal);
+    document.getElementById('stepGastos').textContent = '- ' + fmt(info.gastos);
+    document.getElementById('stepReduccion').textContent = '- ' + fmt(info.reduccion);
+    document.getElementById('stepBase').textContent = fmt(info.base);
+    document.getElementById('stepCuotaPrevia').textContent = fmt(info.cuota);
+    document.getElementById('stepTipoFinal').textContent = info.exento 
+      ? '0,00 % (Exento SMI 2026)' 
+      : `${info.tipo.toFixed(2)} % (${fmt(info.cuota)} al año)`;
+  }
+
+  // ========================================================
+  // GRÁFICO INTERACTIVO DE LA CURVA DEL IRPF (CANVAS)
+  // ========================================================
+  const chartState = {
+    maxSalary: 45000,
+    hoverSalary: null,
+    isHovering: false,
+    hoverX: 0,
+    hoverY: 0
+  };
+
+  function setChartRange(maxVal) {
+    chartState.maxSalary = maxVal;
+    document.getElementById('btnRange45').classList.toggle('active', maxVal === 45000);
+    document.getElementById('btnRange75').classList.toggle('active', maxVal === 75000);
+    document.getElementById('btnRange120').classList.toggle('active', maxVal === 120000);
+    renderIRPFChart();
+  }
+
+  function getMarginalRate(salario) {
+    if (salario <= 12450) return 19.0;
+    if (salario <= 20200) return 24.0;
+    if (salario <= 35200) return 30.0;
+    if (salario <= 60000) return 37.0;
+    if (salario <= 300000) return 45.0;
+    return 47.0;
+  }
+
+  function showToast(message) {
+    let toast = document.getElementById('toastNotification');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'toastNotification';
+      toast.className = 'toast-notification';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2800);
+  }
+
+  function renderIRPFChart() {
+    const canvas = document.getElementById('irpfCanvas');
+    if (!canvas) return;
+    const wrapper = document.getElementById('chartCanvasWrapper');
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    if (rect.width === 0) return; // Si la pestaña está oculta
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = rect.width;
+    const h = 380;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const padL = 55;
+    const padR = 25;
+    const padT = 30;
+    const padB = 42;
+    const plotW = Math.max(10, w - padL - padR);
+    const plotH = Math.max(10, h - padT - padB);
+
+    const maxSalary = chartState.maxSalary;
+    let maxY = 30;
+    if (maxSalary >= 120000) maxY = 50;
+    else if (maxSalary >= 75000) maxY = 45;
+    else maxY = 30;
+
+    function xToPx(val) {
+      return padL + (val / maxSalary) * plotW;
+    }
+    function pxToX(px) {
+      return ((px - padL) / plotW) * maxSalary;
+    }
+    function yToPx(val) {
+      return padT + plotH - (val / maxY) * plotH;
+    }
+
+    // Limpiar canvas
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. ZONA EXENTA SMI 2026 (0 a 17.094 €)
+    const smiLimit = 17094.0;
+    const smiPx = Math.min(xToPx(smiLimit), padL + plotW);
+    if (smiPx > padL) {
+      const gradSmi = ctx.createLinearGradient(padL, 0, smiPx, 0);
+      gradSmi.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
+      gradSmi.addColorStop(1, 'rgba(16, 185, 129, 0.04)');
+      ctx.fillStyle = gradSmi;
+      ctx.fillRect(padL, padT, smiPx - padL, plotH);
+
+      // Línea divisoria SMI
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(smiPx, padT);
+      ctx.lineTo(smiPx, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Etiqueta SMI
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const labelX = Math.min(smiPx, padL + plotW - 60);
+      ctx.fillText('🛡️ SMI 2026: 17.094 € (0% IRPF)', labelX, padT - 10);
+    }
+
+    // 2. LÍNEAS DE REJILLA Y EJES
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+
+    // Rejilla Y (porcentajes)
+    const yStep = maxY <= 30 ? 5 : 10;
+    for (let y = 0; y <= maxY; y += yStep) {
+      const py = yToPx(y);
+      ctx.strokeStyle = (y === 0) ? '#94a3b8' : '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(padL + plotW, py);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(y + ' %', padL - 8, py + 4);
+    }
+
+    // Rejilla X (salarios)
+    const xStep = maxSalary <= 45000 ? 5000 : (maxSalary <= 75000 ? 10000 : 20000);
+    for (let s = xStep; s <= maxSalary; s += xStep) {
+      const px = xToPx(s);
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(px, padT);
+      ctx.lineTo(px, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((s / 1000) + 'k €', px, padT + plotH + 18);
+    }
+
+    // Título eje X y eje Y
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Salario Bruto Anual (€/año)', padL + plotW / 2, padT + plotH + 34);
+
+    ctx.save();
+    ctx.translate(14, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('Tipo de Retención (%)', 0, 0);
+    ctx.restore();
+
+    // 3. TRAMOS MARGINALES DE LA LEY (Art. 85.1) - Escalones naranja discontinuos
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.75)';
+    ctx.lineWidth = 1.75;
+    ctx.setLineDash([5, 4]);
+
+    const tramos = [
+      { min: 0, max: 12450, rate: 19 },
+      { min: 12450, max: 20200, rate: 24 },
+      { min: 20200, max: 35200, rate: 30 },
+      { min: 35200, max: 60000, rate: 37 },
+      { min: 60000, max: 300000, rate: 45 },
+      { min: 300000, max: 1000000, rate: 47 }
+    ];
+
+    ctx.beginPath();
+    let started = false;
+    for (let t of tramos) {
+      if (t.min >= maxSalary) break;
+      const x1 = xToPx(t.min);
+      const x2 = xToPx(Math.min(t.max, maxSalary));
+      const py = yToPx(Math.min(t.rate, maxY));
+
+      if (!started) {
+        ctx.moveTo(x1, py);
+        started = true;
+      } else {
+        ctx.lineTo(x1, py);
+      }
+      ctx.lineTo(x2, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. CURVA REAL DE RETENCIÓN EFECTIVA (Morada continua con degradado)
+    const points = [];
+    const numSteps = 180;
+    const stepSize = maxSalary / numSteps;
+
+    for (let i = 0; i <= numSteps; i++) {
+      const sal = i * stepSize;
+      const res = calcularIRPFOficial(sal, state.tipoContrato);
+      points.push({
+        sal: sal,
+        tipo: res.tipo,
+        x: xToPx(sal),
+        y: yToPx(res.tipo)
+      });
+    }
+
+    // Relleno degradado bajo la curva
+    if (points.length > 0) {
+      const gradArea = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      gradArea.addColorStop(0, 'rgba(124, 58, 237, 0.28)');
+      gradArea.addColorStop(1, 'rgba(124, 58, 237, 0.01)');
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, yToPx(0));
+      for (let pt of points) {
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.lineTo(points[points.length - 1].x, yToPx(0));
+      ctx.closePath();
+      ctx.fillStyle = gradArea;
+      ctx.fill();
+
+      // Línea continua de la curva
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let pt of points) {
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = '#7c3aed';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([]);
+      ctx.stroke();
+    }
+
+    // 5. MARCADOR DEL SALARIO ACTUAL DEL SIMULADOR
+    const factorJornada = state.horas / 40.0;
+    const curSal = state.salarioAnualBase * factorJornada;
+    const curInfo = calcularIRPFOficial(curSal, state.tipoContrato);
+
+    // Actualizar texto en la leyenda
+    const legTxt = document.getElementById('legendCurrentSalTxt');
+    if (legTxt) {
+      legTxt.innerHTML = `<b>Tu salario actual:</b> ${fmt(curSal)} (${curInfo.tipo.toFixed(2)}%)`;
+    }
+
+    if (curSal <= maxSalary) {
+      const cx = xToPx(curSal);
+      const cy = yToPx(curInfo.tipo);
+
+      // Línea vertical discontinua hacia el eje X
+      ctx.save();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, padT + plotH);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Halo pulsante
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+      ctx.fill();
+
+      // Punto central rojo
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Etiqueta flotante permanente sobre el punto actual
+      const badgeText = `${fmt(curSal)} (${curInfo.tipo.toFixed(2)}%)`;
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      const textMetrics = ctx.measureText(badgeText);
+      const bW = textMetrics.width + 16;
+      const bH = 22;
+      let bX = cx - bW / 2;
+      let bY = cy - bH - 10;
+
+      // Mantener dentro del área visible
+      if (bX < padL + 4) bX = padL + 4;
+      if (bX + bW > padL + plotW - 4) bX = padL + plotW - bW - 4;
+      if (bY < padT + 2) bY = cy + 10;
+
+      // Fondo del pill
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(bX, bY, bW, bH, 6);
+      } else {
+        ctx.rect(bX, bY, bW, bH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeText, bX + bW / 2, bY + 15);
+    }
+
+    // 6. DIBUJAR CURSOR INTERACTIVO (HOVER)
+    if (chartState.isHovering && chartState.hoverSalary !== null) {
+      const hSal = chartState.hoverSalary;
+      const hInfo = calcularIRPFOficial(hSal, state.tipoContrato);
+      const hx = xToPx(hSal);
+      const hy = yToPx(hInfo.tipo);
+
+      // Líneas guía de mira
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+
+      // Vertical
+      ctx.beginPath();
+      ctx.moveTo(hx, padT);
+      ctx.lineTo(hx, padT + plotH);
+      ctx.stroke();
+
+      // Horizontal
+      ctx.beginPath();
+      ctx.moveTo(padL, hy);
+      ctx.lineTo(padL + plotW, hy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Círculo resaltado en la curva
+      ctx.beginPath();
+      ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#7c3aed';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+  }
+
+  function initIRPFChartEvents() {
+    const canvas = document.getElementById('irpfCanvas');
+    const wrapper = document.getElementById('chartCanvasWrapper');
+    const tooltip = document.getElementById('chartTooltip');
+    if (!canvas || !wrapper || !tooltip) return;
+
+    function handlePointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const padL = 55;
+      const padR = 25;
+      const plotW = rect.width - padL - padR;
+
+      const mouseX = clientX - rect.left;
+      const mouseY = clientY - rect.top;
+
+      if (mouseX < padL || mouseX > padL + plotW) {
+        chartState.isHovering = false;
+        chartState.hoverSalary = null;
+        tooltip.style.display = 'none';
+        renderIRPFChart();
+        return;
+      }
+
+      chartState.isHovering = true;
+      const rawSalary = ((mouseX - padL) / plotW) * chartState.maxSalary;
+      // Redondear a múltiplos de 50 € para visualización limpia
+      const salary = Math.max(0, Math.min(chartState.maxSalary, Math.round(rawSalary / 50) * 50));
+      chartState.hoverSalary = salary;
+
+      const info = calcularIRPFOficial(salary, state.tipoContrato);
+      const marginal = getMarginalRate(salary);
+      const cuotaMes = info.cuota / (state.pagas || 12);
+
+      tooltip.innerHTML = `
+        <div style="font-weight: 700; color: #f8fafc; font-size: 13px; margin-bottom: 4px;">
+          💶 Salario: ${fmt(salary)} / año
+        </div>
+        <div>Tipo Efectivo: <b style="color: #c084fc; font-size: 13px;">${info.tipo.toFixed(2)} %</b> ${info.exento ? '<span style="color:#34d399; font-weight:700;">(Exento SMI)</span>' : ''}</div>
+        <div>Retención Anual: <b>${fmt(info.cuota)}</b> <span style="opacity: 0.8; font-size: 11px;">(${fmt(cuotaMes)} / paga)</span></div>
+        <div>Tramo Marginal Art. 85: <b style="color: #fbbf24;">${marginal.toFixed(0)} %</b></div>
+        <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #334155; font-size: 11px; color: #38bdf8; font-weight: 600;">
+          👉 Haz clic para simular esta nómina
+        </div>
+      `;
+
+      tooltip.style.display = 'block';
+
+      // Posicionamiento inteligente del tooltip
+      let tipX = mouseX;
+      let tipY = mouseY - 14;
+
+      if (tipX < 120) tipX = 120;
+      if (tipX > rect.width - 120) tipX = rect.width - 120;
+      if (tipY < 95) tipY = mouseY + 115;
+
+      tooltip.style.left = tipX + 'px';
+      tooltip.style.top = tipY + 'px';
+
+      renderIRPFChart();
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      handlePointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      chartState.isHovering = false;
+      chartState.hoverSalary = null;
+      tooltip.style.display = 'none';
+      renderIRPFChart();
+    });
+
+    canvas.addEventListener('click', () => {
+      if (chartState.hoverSalary !== null && chartState.hoverSalary > 0) {
+        loadSalaryToSim(chartState.hoverSalary);
+      }
+    });
+
+    // Soporte táctil en dispositivos móviles / tabletas
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      renderIRPFChart();
+    });
+  }
+
+  // Comprobador de retos para el aula
+  function checkChallenge(num, correctOpt, explanation) {
+    const radios = document.getElementsByName('reto' + num);
+    let selected = null;
+    for (let r of radios) {
+      if (r.checked) {
+        selected = r.value;
+        break;
+      }
+    }
+
+    const fb = document.getElementById('feedback-reto' + num);
+    fb.style.display = 'block';
+
+    if (!selected) {
+      fb.className = 'challenge-feedback feedback-ko';
+      fb.textContent = '⚠️ Por favor, selecciona una opción antes de comprobar.';
+      return;
+    }
+
+    if (selected === correctOpt) {
+      fb.className = 'challenge-feedback feedback-ok';
+      fb.textContent = explanation;
+    } else {
+      fb.className = 'challenge-feedback feedback-ko';
+      fb.textContent = '❌ Respuesta incorrecta. Vuelve a leer el enunciado o simula el caso en la pestaña del Simulador para comprobar los números.';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateCalculations();
+    initIRPFChartEvents();
+    renderIRPFChart();
+  });
+</script>
+
+</body>
+</html>
